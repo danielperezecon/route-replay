@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "rules": [
+    {"id": "size", "when": [["employees", "gte", 200]], "route": "TEAM:ENTERPRISE"},
+    {"id": "portugal", "when": [["market", "eq", "PT"]], "route": "TEAM:PT"}
+  ],
+  "default": "TEAM:SMB"
+}

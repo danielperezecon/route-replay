@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "scenarios": [
+    {
+      "id": "known", "label": "Known before arrival",
+      "records": [
+        {
+          "evidence_id": "V5", "domain": "alias.example", "account_id": "A5",
+          "verified": true, "source": "Customer domain attestation",
+          "valid_from_s": 600, "valid_to_s": 900, "known_s": 624
+        }
+      ]
+    },
+    {
+      "id": "late", "label": "Learned too late",
+      "records": [
+        {
+          "evidence_id": "V5-late", "domain": "alias.example", "account_id": "A5",
+          "verified": true, "source": "Customer domain attestation",
+          "valid_from_s": 600, "valid_to_s": 900, "known_s": 626
+        }
+      ]
+    },
+    {
+      "id": "conflict", "label": "Conflicting accounts",
+      "records": [
+        {
+          "evidence_id": "V5", "domain": "alias.example", "account_id": "A5",
+          "verified": true, "source": "Customer domain attestation",
+          "valid_from_s": 600, "valid_to_s": 900, "known_s": 624
+        },
+        {
+          "evidence_id": "V4", "domain": "alias.example", "account_id": "A4",
+          "verified": true, "source": "Account administrator confirmation",
+          "valid_from_s": 550, "valid_to_s": 800, "known_s": 615
+        }
+      ]
+    }
+  ]
+}

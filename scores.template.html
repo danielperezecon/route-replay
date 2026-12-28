@@ -1,0 +1,65 @@
+<div id="scoreView" hidden>
+<div class="arrivals">
+  <label for="scoreCase"><strong>Case</strong></label><select id="scoreCase"></select>
+  <span id="scoreCutoff" aria-live="polite"></span>
+</div>
+<div aria-live="polite">
+  <section class="scoreFacts"><small id="scoreSource"></small><div id="availableScores"></div></section>
+  <section class="scoreFacts later" id="laterEvidence" hidden><small>After the decision · Not used</small><div id="laterScores"></div></section>
+  <div class="reconstructions" id="scorePanels"></div>
+</div>
+<details><summary>How do the three approaches differ?</summary>
+<p>A and B take the last delivery. A starts the clock at delivery, so an old calculation can look fresh. B measures the actual age but a late update can still replace a newer calculation.</p>
+<p>C takes the newest calculation that had arrived by the decision, including that second. Only the named feed and model count. These fictional prospects have no existing owner.</p>
+<p id="scoreRules"></p>
+<p>Each total counts matches with independent labels across the score cases only. An expected review counts as a match, not a completed handoff.</p>
+</details>
+</div>
+<script>
+"use strict";
+function showScores(){
+ const data=results.scores, select=get("scoreCase");
+ const seconds=n=>n.toLocaleString("en-US")+" s";
+ heading.textContent="Which score should we trust when updates arrive out of order?";
+ select.replaceChildren();
+ data.rows.forEach((row,i)=>option(select,{id:i,label:(i+1)+". "+row.case}));
+ get("scoreRules").textContent="The age limit is "+seconds(data.max_age_s)+", inclusive. A fresh score of "+data.min_score+" or more goes to business development (BDR); lower scores go to nurture. Missing, disputed or expired scores go to review. Suppression takes priority.";
+ function observations(target,records){
+  target.replaceChildren();
+  for(const r of records){
+   const line=node("p");
+   line.append(node("strong","Score "+(r.score??"missing")+" · "+r.evidence_id),
+               node("span","Computed "+seconds(r.computed_at)+" · Arrived "+seconds(r.observed_at)));
+   target.append(line)
+  }
+  if(!records.length)target.append(node("p","No scores had arrived."))
+ }
+ function showCase(){
+  const row=data.rows[select.selectedIndex], panels=get("scorePanels");
+  get("scoreCutoff").replaceChildren("Decision at "+seconds(row.decision_at)+" · ",node("strong","Expected "+row.expected));
+  get("scoreSource").textContent="Available at decision · "+row.lead_id+" · "+data.source+" / "+data.model;
+  observations(get("availableScores"),row.available);
+  get("laterEvidence").hidden=!row.later.length;
+  observations(get("laterScores"),row.later);
+  panels.replaceChildren();
+  const names={receipt_age:"A · Naive control",calculation_age:"B · Age corrected",newest:"C · Age and order"};
+  for(const a of data.approaches){
+   const result=row.decisions[a.id], main=a.id==="newest", match=row.matches[a.id];
+   const panel=node("article",undefined,"reconstruction"+(main?"":" control"));
+   const label=node("small",names[a.id]);
+   label.append(node("span",match?"Match":"Mismatch",main?"answer":match?"ok":"err"));
+   panel.append(label,node("h2",a.label),node("b",result.route,"destination"+(main?" answer":"")),node("p",result.reason));
+   const facts=node("section");
+   if(result.selected_ids?.length){
+    facts.append(node("b","Selected "+result.score+" · "+result.selected_ids.join(", ")),
+                 node("p","Age used: "+seconds(result.used_age_s)+" · Actual age: "+seconds(result.actual_age_s)))
+   }else facts.append(node("b","No score selected"));
+   for(const [id,reason] of Object.entries(result.ignored||{}))facts.append(node("p","Ignored "+id+" · "+reason));
+   panel.append(facts,node("div",a.matches+" of "+data.rows.length+" expected outcomes matched","total"));
+   panels.append(panel)
+  }
+ }
+ select.onchange=showCase;
+ showCase()
+}
+</script>

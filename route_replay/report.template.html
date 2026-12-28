@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Route Replay · Offline report</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163238;--muted:#526a6b;--green:#006954;--line:#d7dfdb;--navy:#12383c;--mint:#9aefce;--soft:#e1f3eb;--red:#a83424;--rose:#ffebe5;--yellow:#f9edca;--amber:#875007}
+body{margin:0;color:var(--ink);background:#f5f7f4;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main,header{width:min(1080px,94%);margin:auto}
+header,.brand,.between,.controls,form,.tag,.scoreline,.pager{display:flex;align-items:center;gap:10px}
+header,.between,.scoreline,.pager{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.7px}
+.logo{background:var(--green);width:29px;height:29px;padding:4px;border-radius:8px;color:white}
+.type{font:600 12px/1.4 ui-monospace,"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:1px}
+.muted,small,footer{color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,36px);letter-spacing:-1.3px;line-height:1.15;margin:9px 0}
+h2{font-size:22px;letter-spacing:-.65px}
+h3{font-size:19px;letter-spacing:-.4px}
+button,select,input{font:inherit;font-size:14px;font-weight:600;color:inherit;background:white;border:1px solid #bdcec8;border-radius:7px;min-height:38px;padding:6px 11px}
+button,select,summary{cursor:pointer}
+button:hover:not(:disabled){background:#edf6f1}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #d88a04;outline-offset:3px;position:relative;z-index:2}
+.hero{background:var(--navy);color:white;display:grid;grid-template-columns:1.26fr 1fr;align-items:center;padding:27px 32px;gap:32px;border-radius:15px}
+.hero p{color:#d5e6e2;max-width:51ch;font-size:16px}
+#status{color:#ffc6b3}
+#status.INSUFFICIENT{color:#ffdc91}
+#status.PASS_REQUIREMENTS,.next,.next strong{color:var(--mint)}
+.score{border-left:1px solid #437072;padding-left:30px;font-size:14px}
+.scoreline{margin:9px 0 4px;line-height:1.2}
+.scoreline strong{font-size:19px}
+.track{background:repeating-linear-gradient(120deg,#86594d 0,#86594d 3px,#ffc1a8 3px,#ffc1a8 5px);height:10px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;background:#b8d5d1}
+.next+.track i{background:var(--mint)}
+.track.empty{background:#527174}
+.stats,.list,.detail,details{background:white;border:1px solid var(--line);border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1.4fr) repeat(3,1fr) 1.4fr;margin:14px 0;padding:16px 0}
+.stat{padding:0 16px;border-left:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.stat:first-child{border:0}
+.stat strong{font-size:25px;letter-spacing:-.8px;display:block;margin-top:3px;line-height:1.15;color:var(--ink)}
+.stat small{font-size:16px;font-weight:500;letter-spacing:0}
+.stat .red{color:var(--red)} .stat .amber{color:var(--amber)} .stat .green{color:var(--green)}
+#issues p{padding:9px 14px;font-size:14px;border-radius:8px;margin-bottom:7px}
+.fail,.regressed,.still_incorrect{background:var(--rose);color:var(--red)}
+.gap,.unknown,.unreviewed{background:var(--yellow);color:var(--amber)}
+.corrected{background:var(--soft);color:var(--green)}
+.still_correct{background:#edf1ef;color:#43595a}
+details{padding:12px 16px;font-size:14px}
+summary{font-weight:650}
+details p{margin:8px 0 0;color:var(--muted)}
+ul{margin:9px 0;padding-left:19px}
+.toolbar{margin:24px 0 12px;flex-wrap:wrap}
+.toolbar p{font-size:13px;margin-top:3px}
+.controls,form{gap:6px;font-size:13px;font-weight:600}
+input{width:7em}
+form button{background:var(--navy);color:white;border-color:var(--navy)}
+form button:hover:not(:disabled){background:var(--green)}
+.split{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid{display:grid;align-items:center;grid-template-columns:.75fr 1fr 1fr 1.32fr 12px;gap:8px;padding:0 16px;width:100%;text-align:left}
+.head{min-height:38px;font-size:12px;color:#476264;background:#ecf0ed;font-weight:600;border-radius:12px 12px 0 0}
+.row{min-height:55px;font-size:14px;font-weight:500;border:0;border-top:1px solid #e1e8e4;border-radius:0;padding-block:6px}
+.row[aria-pressed=true]{background:#e2f2eb;box-shadow:inset 4px 0 var(--green)}
+.row:focus-visible{outline-offset:-4px}
+.row strong{font-size:15px}
+.tag{display:inline-flex;font-size:13px;font-weight:700;border-radius:6px;padding:4px 8px;justify-self:start}
+.tag:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%;flex:none}
+.chev{font-size:21px;color:var(--muted)}
+.pager{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.detail{padding:18px 20px;border-top:3px solid var(--green);position:sticky;top:10px;scroll-margin:10px}
+.detail p{font-size:14px;margin-top:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:13px;margin-top:13px;border-top:1px solid var(--line)}
+.duo small,.duo b{display:block}
+.duo span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+#back{display:none}
+footer{font-size:13px;margin:17px 0 30px}
+.move{background:#e5edfc;color:#244b83}.stay{background:#edf1ef;color:#43595a}
+#status.DESCRIPTIVE_ONLY{color:var(--mint)}
+.history .row small{display:block;font-size:12px;font-weight:400}
+.history .detail{position:static}
+.history #back{display:inline-block;margin-top:12px}
+.history .toolbar p{max-width:48ch}
+.visits{flex-wrap:wrap;font-size:13px;margin-top:10px}
+.visits button{font-size:13px;min-height:34px;background:var(--soft);border-color:#add3c3;color:var(--green)}
+.evidence{margin-top:14px;border-top:1px solid var(--line);font-size:13px}
+.evidence h4{font-size:15px;margin:12px 0 3px}
+.evidence .field{margin-top:8px}
+.evidence table{width:100%;border-collapse:collapse;font-size:13px;margin-top:5px;text-align:left}
+.evidence th,.evidence td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.evidence thead{background:#edf1ef;color:#43595a}
+.evidence .used{color:var(--green);background:#effaf4}
+.evidence .later{color:var(--amber)}
+.history .score p{font-size:14px;margin-top:7px}
+.history .score>strong{font-size:22px;letter-spacing:-.4px}
+[hidden]{display:none}
+@media(max-width:980px){
+ .grid{padding-inline:10px;gap:4px}.stat{padding-inline:10px}.split{gap:10px}.tag{gap:5px;font-size:12px}
+ .hero{padding:22px;gap:22px}.score{padding-left:22px}.detail{padding:14px}
+}
+@media(max-width:800px){
+ main,header{width:calc(100% - 28px)}header{height:58px;margin-bottom:15px}.brand{font-size:18px;gap:6px}.type{font-size:11px;letter-spacing:.6px}
+ .hero{display:block;padding:18px;border-radius:12px}.hero p{font-size:14px}h1{font-size:26px}
+ .score{border-left:none;border-top:1px solid #457070;margin-top:13px;padding:12px 0 0;font-size:13px}.scoreline{margin:6px 0 3px}.scoreline strong{font-size:16px}.track{height:8px}
+ .stats{grid-template-columns:repeat(2,1fr);padding:0;margin:10px 0}.stat{padding:10px 12px;border-top:1px solid var(--line);font-size:12px}.stat:nth-child(odd){border-left:0}.stat:nth-child(2){border-top:0}.stat strong{font-size:21px}
+ .split{display:flex;flex-direction:column-reverse;align-items:stretch}.detail{position:static}#back{display:inline-block;margin-top:12px}
+ .controls{width:100%;justify-content:space-between;flex-wrap:wrap}.toolbar{margin-top:17px}.toolbar p{font-size:12px}
+ .row{min-height:49px;font-size:13px}.grid{grid-template-columns:.8fr 1fr 1.12fr 1.45fr 8px;padding-inline:9px}.head{font-size:11px}
+ .tag{font-size:11px;padding:5px 6px}.row .tag:before{display:none}
+ select,input,form button{font-size:14px;padding:6px}.controls label{font-size:12px}input{width:5.5em}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 12h4c6 0 4-7 11-7M8 12c6 0 4 7 11 7"/><g fill="currentColor" stroke="none"><circle cx="4" cy="12" r="2.3"/><circle cx="19" cy="5" r="2.3"/><circle cx="19" cy="19" r="2.3"/></g></svg>Route Replay</div><div class="type muted">Offline</div></header>
+<main>
+<noscript>Enable local JavaScript to display this saved report. No connection is needed.</noscript>
+<section class="hero" aria-label="Run result">
+ <div><div id="status" class="type"></div><h1 id="verdict"></h1><p id="reason"></p></div>
+ <div class="score"><b>Correct assignments among reviewed pairs</b>
+  <div class="scoreline">Current <strong id="before"></strong></div><div class="track" aria-hidden="true"><i></i></div>
+  <div class="scoreline next">Proposed <strong id="after"></strong></div><div class="track" aria-hidden="true"><i></i></div>
+ </div>
+</section>
+<section class="stats" id="stats" aria-label="Full run totals"></section>
+<div id="issues"></div>
+<details><summary>Configured checks and evidence</summary><ul id="checks"></ul><p id="coverage"></p>
+<p id="basis">Logged agreement compares current decisions with available actions, not with reviews. Only reviews with two known decisions count toward both scores. Stripes show mistakes.</p>
+<p id="guide">Rule and protection numbers follow file order, starting at 1. Route aliases apply only within this report. Use the record number with <code>--explain</code> on the same snapshot for private labels.</p></details>
+<div class="between toolbar"><div><h2>Assignment details</h2><p class="muted" id="totals"></p></div>
+ <div class="controls"><label for="filter">Show</label><select id="filter"></select>
+ <form id="find"><label for="number">Record</label><input id="number" type="number" inputmode="numeric" min="1" required><button>Go</button></form></div>
+</div>
+<div class="split">
+ <div class="list"><div class="grid head"><span>Record</span><span>Current</span><span>Proposed</span><span>Outcome</span></div>
+ <div id="records"></div><div class="pager"><button id="prev">Previous</button><span id="range" role="status"></span><button id="next">Next</button></div></div>
+ <section class="detail" id="detail" tabindex="-1" aria-label="Selected record" aria-live="polite" aria-atomic="true"><div id="explanation"></div><button id="back">Back to selected row</button></section>
+</div>
+<footer>Filters change the list only. Passing checks does not authorize deployment. Keep this file private: counts and record numbers may be sensitive.</footer>
+</main>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const run = JSON.parse(get('data').textContent);
+const historical = Boolean(run.mode);
+const movement = historical && run.paired === undefined;
+const unit = historical ? 'Attempt' : 'Record';
+const labels = movement ? {move:'Moved', stay:'Stayed', unknown:'Unresolved'} :
+               {regressed:'New error', corrected:'Fixed', still_incorrect:'Still wrong',
+                still_correct:'Still correct', unreviewed:'Unreviewed', unknown:'Unresolved'};
+const explanations = {
+  regressed:'The current route matches the review. The proposed route does not.',
+  corrected:'The proposal corrects the current mistake and matches the review.',
+  still_incorrect:'Neither decision matches the review. This is not a new error.',
+  still_correct:'Both decisions match the review.',
+  unreviewed:'Without a review, correctness is unknown. Logged actions cannot replace a review.',
+  move:'The policies choose different routes. A move alone does not establish correctness.',
+  stay:'Both policies choose the same route. This does not establish correctness.',
+  unknown:movement ? 'At least one policy could not decide. This is neither a move nor a stay.' :
+    `An unresolved decision excludes this ${unit.toLowerCase()} from both correctness scores.`
+};
+function element(tag, text, cls='') {
+  const node = document.createElement(tag);
+  node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function stat(title, count, total, color='') {
+  const box = element('div', title, 'stat');
+  const value = element('strong', total === 0 ? 'Unavailable' : count, count ? color : '');
+  if (total) value.append(element('small', ' / ' + total));
+  box.append(value);
+  get('stats').append(box);
+}
+function score() {
+  for (const id of ['before','after']) {
+    get(id).textContent = run.paired ? `${run[id]} / ${run.paired}` : 'Unavailable';
+    const track = get(id).parentNode.nextElementSibling;
+    if (!run.paired) track.classList.add('empty');
+    track.firstElementChild.style.width = (run.paired ? 100 * run[id] / run.paired : 0) + '%';
+  }
+  stat('Logged agreement', run.agreed, run.compared);
+  stat('Review coverage', run.reviewed, run.total);
+  stat('Fixed', run.fixed, null, 'green');
+  stat(run.paired < run.total ? 'Known new errors' : 'New errors', run.wrong, null, 'red');
+  stat('Still wrong', run.persistent, null, 'red');
+  stat('Unreviewed changes', run.missing, null, 'amber');
+  get('coverage').textContent = `${run.logged} logged actions · ${run.reviewed} reviews · ${run.paired} reviewed pairs out of ${run.total} ${unit.toLowerCase()}s.`;
+}
+function replay() {
+  const box = document.querySelector('.score');
+  box.replaceChildren(element('strong', run.unscored ? 'Movement only' : 'Descriptive only'),
+    element('p', run.unscored ? run.modeNote : 'Replay compares policies, not logged actions or independent reviews. It cannot grade correctness.'));
+  stat('Attempts', run.total);
+  stat('Distinct records', run.entities ?? 'Unknown');
+  stat('Comparable', run.comparable);
+  stat('Moves', run.changed);
+  stat('Stays', run.unchanged);
+  stat('Unresolved', run.unknown, null, 'amber');
+  document.querySelector('summary').textContent = 'Evidence and limits';
+  get('basis').textContent = 'An unresolved attempt lacks at least one decision. Only comparable attempts count as moves or stays.';
+}
+function summary() {
+  const kind = historical ? (movement && !run.unscored ? 'History replay' : 'History evaluation') : 'Snapshot evaluation';
+  document.title = 'Route Replay · ' + kind;
+  document.querySelector('header .type').textContent = historical ? 'Offline · History' : 'Offline · Snapshot';
+  get('status').classList.add(run.status);
+  const mode = {captured:'Captured inputs', intake:'Intake', observed:'Observed history', crm_proxy:'CRM estimate'}[run.mode];
+  get('status').textContent = kind + (historical ? ' · ' + mode : '') + ' · Exit ' + run.exit;
+  get('verdict').textContent = {FAIL:'Failed checks', INSUFFICIENT:'Insufficient evidence',
+    DESCRIPTIVE_ONLY:'Replay complete', PASS_REQUIREMENTS:'Configured checks passed'}[run.status];
+  get('reason').textContent = run.reason;
+  if (movement) replay(); else score();
+  for (const [title, issues, cls] of [['Failed',run.failures,'fail'], ['Missing evidence',run.gaps,'gap']]) {
+    if (!issues.length) continue;
+    const note = element('p', undefined, cls);
+    note.append(element('b', title + ': '), issues.join(' '));
+    get('issues').append(note);
+  }
+  for (const check of run.checks) get('checks').append(element('li', check));
+  const counts = `${run.changed} changed · ${run.unchanged} unchanged · ${run.unknown} unresolved`;
+  get('totals').textContent = `${run.total} total · ${counts}`;
+  if (historical) {
+    document.body.classList.add('history');
+    document.querySelector('h2').textContent = 'Attempt details';
+    document.querySelector('label[for=number]').textContent = unit;
+    document.querySelector('.head span').textContent = unit;
+    get('detail').setAttribute('aria-label','Selected attempt');
+    get('guide').textContent = 'Attempt numbers follow roster order for navigation only. Rules and fields start at 1 in file order. Aliases apply only within this file. Jumping clears filters.';
+    const records = run.entities === 1 ? '1 distinct record' : run.entities + ' distinct records';
+    const missing = run.total - run.reviewed;
+    if (!movement) document.querySelector('.score b').textContent = 'Correct routes against independent reviews';
+    get('totals').textContent = movement ? 'Full run above · Filters only change the list.' :
+      `${run.total} ${run.total === 1 ? 'attempt' : 'attempts'} · ${records} · ${missing} missing ${missing === 1 ? 'review' : 'reviews'} · ${counts}`;
+    document.querySelector('footer').textContent = 'Keep this file private: even aliases, timing and routing patterns can be sensitive. No result authorizes deployment.';
+  }
+}
+const pageSize = 10;
+let visible = run.rows, start = 0;
+function tag(row) { return element('span', labels[row.state], 'tag ' + row.state); }
+function elapsed(seconds) {
+  return seconds % 60 === 0 ? seconds / 60 + ' min' : seconds + ' sec';
+}
+function relative(seconds) {
+  return seconds === 0 ? 'At cutoff' : elapsed(Math.abs(seconds)) + (seconds < 0 ? ' before' : ' after');
+}
+function visits(row) {
+  const nav = element('div', undefined, 'between visits');
+  if (!row.entity) return element('p', 'No record key. Visits cannot be grouped.', 'muted');
+  const clock = row.offset ? '+' + elapsed(row.offset) + ' from first cutoff' : 'First cutoff';
+  nav.append(element('b', `Record ${row.entity} · ${clock}`));
+  for (const number of [row.previous, row.next]) {
+    const other = byNumber[number - 1];
+    if (!other) continue;
+    const order = other.offset === row.offset ? 'Same cutoff' : other.offset < row.offset ? 'Earlier' : 'Later';
+    const button = element('button', `${order} · Attempt ${other.number}`);
+    button.onclick = () => jump(other.number);
+    nav.append(button);
+  }
+  return nav;
+}
+function contrast(row) {
+  const earlier = byNumber[row.previous - 1];
+  if (!earlier || earlier.offset === row.offset) return '';
+  const differences = [];
+  for (const [key,label] of [['current','Current'],['proposed','Proposed'],['review','Review']]) {
+    if (row[key] !== earlier[key]) differences.push(`${label}: ${earlier[key]} → ${row[key]}`);
+  }
+  if (!differences.length) return '';
+  return `Since attempt ${earlier.number} · ${differences.join(' · ')}`;
+}
+const states = {value:'Value present', confirmed_clear:'Confirmed clear', ambiguous_blank:'Ambiguous blank',
+  unordered_changes:'Conflicting versions', cutoff_tie:'Update tied with cutoff', broken_chain:'Broken change sequence',
+  deleted_change:'Deleted change', no_prior_evidence:'No eligible version before cutoff'};
+function timing(field) {
+  const table = element('table');
+  table.setAttribute('aria-label','Version times relative to the decision cutoff');
+  const head = table.createTHead().insertRow();
+  for (const title of ['Version','Effective','Available']) head.append(element('th', title));
+  const body = table.createTBody();
+  function version(title, pair, cls) {
+    const line = body.insertRow();
+    line.className = cls;
+    line.append(element('th', title), ...pair.map(time => element('td', relative(time))));
+  }
+  if (field.selected) version('Selected', field.selected, 'used');
+  if (field.older) version('Older · ignored', field.older, 'muted');
+  for (const pair of field.unresolved || []) version('Unresolved', pair, 'later');
+  for (const pair of field.later || []) {
+    const reason = pair[0] > 0 && pair[1] > 0 ? 'Both later' : pair[0] > 0 ? 'Effective later' : 'Available later';
+    version(reason, pair, 'later');
+  }
+  return table;
+}
+function evidence(row) {
+  const section = element('div', undefined, 'evidence');
+  section.append(element('h4', 'Evidence at the decision cutoff'), element('div', run.modeNote, 'muted'));
+  const earlier = byNumber[row.previous - 1];
+  row.fields.forEach((field, i) => {
+    const line = element('div', undefined, 'field');
+    line.append(element('b', `Field ${i+1} · `), states[field.state]);
+    if (field.changedSince) line.append(` · Changed since attempt ${field.changedSince}`);
+    if (field.blocked) line.append(element('b', ' · Blocked routing'));
+    if (field.crm !== undefined) line.append(' · CRM evidence ' + relative(field.crm));
+    if (field.nextCrm !== undefined) line.append(' · Later CRM evidence ' + relative(field.nextCrm));
+    section.append(line);
+    if (field.selected || field.unresolved || field.later) section.append(timing(field));
+    if (earlier && field.selected && earlier.offset < row.offset) {
+      const [effective, available] = field.selected.map(time => time + row.offset - earlier.offset);
+      if (effective < 0 && available > 0) {
+        section.append(element('div', `The selected version was effective at attempt ${earlier.number}, but available only ${elapsed(available)} later.`));
+      }
+    }
+    if (field.older) section.append(element('div', 'The older version could not replace the newer effective version.', 'muted'));
+    if (field.later) section.append(element('div', 'The decision excludes versions that become eligible later. Preview shows up to two later clock buckets.', 'muted'));
+  });
+  return section;
+}
+function select(row, moveFocus) {
+  for (const button of get('records').children) {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.record) === row.number));
+  }
+  const top = element('div', undefined, 'between');
+  top.append(element('h3', unit + ' ' + row.number), tag(row));
+  const duo = element('div', undefined, 'duo');
+  for (const [label, value, reason] of [['Logged action',row.logged], ['Reviewer’s choice',row.review],
+      ['Current',row.current,row.currentReason], ['Proposed',row.proposed,row.proposedReason]]) {
+    if (value === undefined) continue;
+    const item = element('div');
+    item.append(element('small', label), element('b', value));
+    if (reason) item.append(element('span', reason));
+    duo.append(item);
+  }
+  const pane = get('explanation');
+  pane.replaceChildren(top);
+  if (historical) {
+    pane.append(visits(row));
+    const comparison = contrast(row);
+    if (comparison) pane.append(element('p', comparison, 'muted'));
+  }
+  pane.append(duo, element('p', explanations[row.state]));
+  if (row.blanks) pane.append(element('p', 'Blank mapped fields: ' + row.blanks, 'muted'));
+  if (row.alerts.length) pane.append(element('p', row.alerts.join(' ')));
+  if (historical) pane.append(evidence(row));
+  if (moveFocus) {
+    get('detail').focus();
+    if (historical) get('detail').scrollIntoView({block:'start'});
+  }
+}
+function page(selected, moveFocus=false) {
+  const list = get('records');
+  list.replaceChildren();
+  for (const row of visible.slice(start, start + pageSize)) {
+    const button = element('button', undefined, 'grid row');
+    button.dataset.record = row.number;
+    button.setAttribute('aria-label', `${unit} ${row.number}, ${row.entity ? `Record ${row.entity}, ` : ''}${row.current} to ${row.proposed}, ${labels[row.state]}`);
+    button.append(element('strong', row.number), element('span', row.current), element('span', row.proposed),
+                  tag(row), element('span', '›', 'chev'));
+    if (row.entity) button.firstElementChild.append(element('small', 'Record ' + row.entity));
+    button.onclick = () => select(row, historical || matchMedia('(max-width:800px)').matches);
+    list.append(button);
+  }
+  get('prev').disabled = start === 0;
+  get('next').disabled = start + pageSize >= visible.length;
+  get('range').textContent = visible.length ? `${start+1}–${start+list.childElementCount} of ${visible.length}` : 'No ' + unit.toLowerCase() + 's';
+  get('detail').hidden = !visible.length;
+  if (visible.length) select(selected || visible[start], moveFocus);
+}
+function turn(direction) {
+  start += direction * pageSize;
+  page();
+  get('records').firstElementChild.focus();
+}
+get('prev').onclick = () => turn(-1);
+get('next').onclick = () => turn(1);
+get('back').onclick = () => get('records').querySelector('[aria-pressed=true]').focus();
+const byNumber = [...run.rows].sort((a,b) => a.number-b.number);
+const filter = get('filter');
+for (const [key,label] of Object.entries({priority:'Priority first', all:'All by number', changed:'Changed', ...labels})) {
+  if (!movement || key !== 'changed') filter.add(new Option(label, key));
+}
+filter.onchange = () => {
+  if (filter.value === 'priority') visible = run.rows;
+  else if (filter.value === 'all') visible = byNumber;
+  else visible = run.rows.filter(row => filter.value === 'changed' ? row.changed : row.state === filter.value);
+  start = 0;
+  page();
+};
+get('number').max = run.total;
+get('number').disabled = !run.total;
+get('find').querySelector('button').disabled = !run.total;
+get('find').onsubmit = event => {
+  event.preventDefault();
+  jump(get('number').valueAsNumber);
+};
+function jump(number) {
+  const index = number - 1;
+  filter.value = 'all';
+  visible = byNumber;
+  start = index - index % pageSize;
+  page(visible[index], true);
+}
+summary();
+page();
+</script>
+</body>
+</html>

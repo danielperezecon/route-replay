@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "as_of": "2026-12-01T00:00:00Z",
+  "data": "hubspot.csv",
+  "mapping": "hubspot-map.json",
+  "baseline": "current.json",
+  "candidate": "proposed.json",
+  "checks": "checks.json"
+}

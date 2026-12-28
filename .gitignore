@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+.env
+.env.*
+*.sqlite*
+*.db
+*.log
+artifacts/
+dist/
+build/
+report.json
+Route-Replay.html
+Route-Replay-Timed.html
+*.egg-info/

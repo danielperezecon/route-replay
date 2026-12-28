@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "mode": "observed",
+  "revision": "r7",
+  "window": ["2026-12-01T08:55:00Z", "2026-12-03T00:00:00Z"],
+  "decision_from": "2026-12-01T09:00:00Z",
+  "precision": "second",
+  "expected_events": 3,
+  "mapping": "capture-map.json",
+  "baseline": "current.json",
+  "candidate": "candidate.json",
+  "clear": "[CLEARED]",
+  "events": {
+    "file": "read-events.csv",
+    "sep": "comma",
+    "zone": "offset",
+    "format": "iso",
+    "event": "Attempt",
+    "entity": "Record ID",
+    "time": "Decision",
+    "revision": "Revision"
+  },
+  "history": [
+    {
+      "file": "observations.csv",
+      "sep": "comma",
+      "zone": "offset",
+      "format": "iso",
+      "kind": "observations",
+      "cols": {
+        "entity": "Record ID",
+        "id": "Observation",
+        "field": "Property",
+        "effective": "Effective",
+        "available": "Available",
+        "value": "Value"
+      },
+      "fields": {"Market": "market", "Size": "employees"}
+    }
+  ]
+}

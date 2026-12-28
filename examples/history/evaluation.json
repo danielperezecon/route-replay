@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "run": "visits.json",
+  "checks": "protections.json",
+  "entry_context": "inbound",
+  "workflow_revision": "segment_v7",
+  "business_revision": "segment_v8",
+  "observed": "actions.csv",
+  "expected": "reviews.csv",
+  "requirements": {
+    "require_baseline_agreement": true,
+    "require_changed_labels": true,
+    "min_evaluated": 6,
+    "max_new_regressions": 0,
+    "max_candidate_errors": null
+  }
+}

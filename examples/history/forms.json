@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "mode": "intake",
+  "revision": "r7",
+  "window": ["2026-12-01T08:55:00Z", "2026-12-03T00:00:00Z"],
+  "decision_from": "2026-12-01T09:00:00Z",
+  "precision": "second",
+  "expected_events": 4,
+  "mapping": "hub-map.json",
+  "baseline": "current.json",
+  "candidate": "candidate.json",
+  "clear": "[CLEARED]",
+  "events": {
+    "file": "submissions.csv",
+    "sep": "comma",
+    "zone": "offset",
+    "format": "iso",
+    "time": "Submitted on",
+    "revision": null,
+    "entity": null,
+    "event": null
+  },
+  "history": []
+}

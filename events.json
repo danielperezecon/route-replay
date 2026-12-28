@@ -1,0 +1,58 @@
+{
+  "accounts": {
+    "A1": {"domain": "one.example", "owner": "AM-1", "open_deal_owner": "AE-1"},
+    "A2": {"domain": "shared.example", "owner": "AM-2"},
+    "A3": {"domain": "shared.example", "owner": "AM-3"},
+    "A4": {"domain": "four.example", "owner": "AM-4"},
+    "A5": {"domain": "five.example", "owner": "AM-5"}
+  },
+  "deliveries": [
+    {
+      "at_s": 0, "event_id": "E01", "case": "Open opportunity",
+      "domain": "one.example", "score": 93, "score_age_h": 2
+    },
+    {
+      "at_s": 100, "event_id": "E02", "case": "Shared domain resolved slowly",
+      "domain": "shared.example", "score": 85, "score_age_h": 4,
+      "lookup": {"account": "A3", "credits": 5, "delay_s": 72}
+    },
+    {
+      "at_s": 210, "event_id": "E03", "case": "Expired high score",
+      "domain": "new.example", "score": 98, "score_age_h": 80,
+      "lookup": {"account": null, "credits": 2, "delay_s": 8}
+    },
+    {
+      "at_s": 310, "event_id": "E04", "case": "Shared domain unresolved",
+      "domain": "shared.example", "score": 81, "score_age_h": 3,
+      "lookup": {"account": null, "credits": 3, "delay_s": 13}
+    },
+    {
+      "at_s": 410, "event_id": "E05", "case": "Qualified new prospect",
+      "domain": "other.example", "score": 76, "score_age_h": 1,
+      "lookup": {"account": null, "credits": 3, "delay_s": 15}
+    },
+    {
+      "at_s": 412, "event_id": "E05", "case": "Qualified new prospect",
+      "domain": "other.example", "score": 76, "score_age_h": 1,
+      "lookup": {"account": null, "credits": 3, "delay_s": 15}
+    },
+    {
+      "at_s": 520, "event_id": "E06", "case": "Low score with no account",
+      "domain": "small.example", "score": 30, "score_age_h": 5,
+      "lookup": {"account": null, "credits": 3, "delay_s": 9}
+    },
+    {
+      "at_s": 625, "event_id": "E07", "case": "Low score on an alternate domain",
+      "domain": "alias.example", "score": 42, "score_age_h": 2,
+      "lookup": {"account": "A5", "credits": 3, "delay_s": 11}
+    },
+    {
+      "at_s": 720, "event_id": "E08", "case": "Suppression overrides interest",
+      "domain": "one.example", "score": 99, "score_age_h": 1, "suppressed": true
+    },
+    {
+      "at_s": 820, "event_id": "E09", "case": "Existing account",
+      "domain": "four.example", "score": 74, "score_age_h": 6
+    }
+  ]
+}

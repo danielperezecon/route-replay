@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Route Replay | Timed handoff</title>
+<style>
+* { box-sizing: border-box }
+body {
+  margin: 0; background: #f5f7f4; color: #142f35;
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main { max-width: 990px; padding: 28px 32px; margin: auto }
+header, label, .controls, .moment, .heading, h1 { display: flex; align-items: center; gap: 12px }
+header, .heading { justify-content: space-between }
+header { flex-wrap: wrap; margin-bottom: 24px }
+h1, h2, h3, p { margin: 0 }
+h1 { font-size: 22px; letter-spacing: -.6px }
+label, button, select { font: inherit; font-size: 15px; font-weight: 600 }
+button, select { color: inherit; cursor: pointer; border: 0; border-radius: 8px; min-height: 44px; padding: 0 16px }
+select { background: white; border: 1px solid #b6c8c4; max-width: 100% }
+:focus-visible { outline: 3px solid #2658ce; outline-offset: 3px }
+.replay { padding: 28px 36px 24px; border-radius: 18px; background: #14373b; color: white }
+.replay :focus-visible { outline-color: #ffda84 }
+.moment { gap: 30px; overflow-wrap: anywhere }
+#elapsed { font-size: 60px; line-height: 1.15; font-weight: 600; letter-spacing: -.055em; color: #99f0cc; white-space: nowrap; min-width: 2em }
+#event { font-size: 27px; letter-spacing: -.6px; line-height: 1.2 }
+#evidence { color: #c4dfdb; margin-top: 5px }
+#timeline { display: flex; margin: 24px 0 22px }
+#timeline button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; background: none; padding: 8px 0; color: #bfd6d2; font-size: 14px }
+#timeline button::before { content: ''; position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: #507175 }
+#timeline button:first-child::before { left: 50% }
+#timeline button:last-child::before { right: 50% }
+#timeline button::after { content: ''; display: block; position: relative; margin: 0 auto 10px; height: 10px; width: 10px; border: 2px solid #8daead; border-radius: 50%; background: #14373b }
+#timeline span { display: block; font-size: 13px; font-weight: 400; margin-top: 2px }
+#timeline button::after { order: -1; flex-shrink: 0 }
+#timeline .known::after { background: #99f0cc; border-color: #99f0cc }
+#timeline [aria-current=step] { color: white }
+#timeline [aria-current=step]::after { box-shadow: 0 0 0 4px #14373b, 0 0 0 6px #99f0cc }
+.controls { gap: 6px; border-top: 1px solid #396064; padding-top: 18px }
+button { background: transparent }
+.replay button:hover, #timeline button:hover { background: #284f53 }
+#next { margin-left: auto; background: #99f0cc; color: #14373b }
+#next:hover { background: #c2ffe5 }
+.heading { margin: 28px 6px 16px; flex-wrap: wrap; gap: 6px }
+.heading h2 { font-size: 20px; letter-spacing: -.4px }
+#difference { color: #006451; font-size: 15px; font-weight: 600 }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: white; border-radius: 14px }
+article { padding: 22px 28px; overflow-wrap: anywhere }
+article + article { border-left: 1px solid #d5e0dc }
+h3 { font-size: 16px; color: #445e63 }
+.owner { display: block; margin: 9px 0 1px; font-size: 32px; line-height: 1.15; letter-spacing: -.035em }
+.state { color: #486066; font-size: 15px }
+.reason { margin-top: 15px; font-weight: 600 }
+.counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 7px; color: #40585c; font-size: 14px }
+.flagged .owner, ul { color: #ac3329 }
+ul { font-size: 15px; padding-left: 19px; margin: 12px 0 0 }
+ul:empty { display: none }
+footer { margin: 15px 6px; color: #506568; font-size: 14px }
+@media (max-width: 650px) {
+  main { padding: 14px 12px }
+  header { gap: 10px; margin: 0 2px 14px }
+  h1 { font-size: 19px; gap: 8px }
+  label { width: 100% }
+  select { flex: 1; min-width: 0 }
+  .replay { padding: 18px 12px 12px; border-radius: 13px }
+  .moment { gap: 13px }
+  #elapsed { font-size: 37px }
+  #event { font-size: 20px }
+  #evidence { font-size: 14px; margin-top: 3px }
+  #timeline { margin: 14px 0 10px }
+  #timeline button { font-size: 13px }
+  #timeline span { font-size: 12px }
+  .controls { gap: 4px; padding-top: 10px; flex-wrap: wrap }
+  .controls button { font-size: 13px; padding: 0 5px }
+  .heading { margin: 18px 3px 10px }
+  .heading h2 { font-size: 17px }
+  #difference { font-size: 13px }
+  article { padding: 15px 12px }
+  .owner { font-size: clamp(20px, 5.7vw, 28px) }
+  .reason, h3 { font-size: 15px }
+  .counts, .state, ul, footer { font-size: 13px }
+  .counts { display: grid }
+  ul { padding-left: 15px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#006956"/><path d="M6 13h5c4 0 3-6 7-6h2M11 13c4 0 3 6 7 6h2" stroke="white" fill="none" stroke-width="2"/><circle cx="6" cy="13" r="2" fill="#b9fad3"/></svg>Route Replay</h1>
+    <label>Case <select id="case"></select></label>
+  </header>
+  <section class="replay" aria-label="Timed handoff">
+    <div class="moment" aria-live="polite" aria-atomic="true">
+      <strong id="elapsed"></strong>
+      <div><h2 id="event"></h2><p id="evidence"></p></div>
+    </div>
+    <nav id="timeline" aria-label="Events in observation order"></nav>
+    <div class="controls">
+      <button id="reset">Reset</button>
+      <button id="deadline"></button>
+      <button id="final">Final</button>
+      <button id="next"></button>
+    </div>
+  </section>
+  <section aria-live="polite" aria-atomic="true">
+    <div class="heading"><h2>Policy decisions</h2><p id="difference"></p></div>
+    <div class="pair">
+      <article id="blind"><h3>Blind control</h3></article>
+      <article id="protected"><h3>Protected</h3></article>
+    </div>
+  </section>
+  <footer>Fictional lead. Lookups and queue intents are simulated. No messages are sent.</footer>
+</main>
+<script type="application/json" id="data">__TIMED__</script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const data = JSON.parse(get('data').textContent);
+const labels = {
+  human_claim: 'Seller claim', opt_out: 'Opt-out', late_only: 'Delayed evidence',
+  exact_boundary: 'At the deadline', on_time: 'Early reply',
+  claim_before: 'Seller claim before cutoff', opt_out_before: 'Opt-out before cutoff'
+};
+const states = {
+  manual: 'Seller claim', automatic: 'Automatic assignment', pending: 'Awaiting reply',
+  review: 'Unresolved review', suppressed: 'Opted out'
+};
+const reasons = {
+  lookup_started: 'Starts a lookup.', duplicate_intake: 'Skips the retry.',
+  human_claim: 'Records the seller’s claim.', outreach_blocked: 'Blocks outreach.',
+  deadline_snapshot: 'No change at the deadline.', deadline_review: 'Sends the lead for review.',
+  assign_and_enqueue: 'Assigns the lead and queues outreach.', duplicate_reply: 'Skips the repeated reply.',
+  ignore_after_manual: 'Keeps the seller’s claim.', ignore_after_suppressed: 'Respects the opt-out.',
+  ignore_after_review: 'Leaves the lead in review.'
+};
+const issues = {
+  manual_owner_overwritten: 'Overwrote the seller’s claim', outreach_after_suppression: 'Queued after opt-out',
+  automatic_action_after_deadline: 'Queued after the deadline', duplicate_action: 'Queued twice',
+  lookup_count: 'Unexpected lookup count'
+};
+const choose = get('case');
+for (const item of data.cases) choose.add(new Option(labels[item.name] || item.name, item.name));
+choose.value = 'human_claim';
+get('deadline').textContent = `Deadline ${data.deadline_s} s`;
+let steps, current;
+
+function node(tag, text, className = '') {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  el.className = className;
+  return el;
+}
+function eventName(step) {
+  if (step.blind.reason === 'duplicate_intake') return 'Retry';
+  return {submit: 'Intake', claim: 'Seller claim', suppress: 'Opt-out', reply: 'Reply', deadline: 'Deadline'}[step.kind];
+}
+function describe(step) {
+  if (step.kind === 'deadline') {
+    const received = steps.slice(0, current).some(s => s.kind === 'reply');
+    return received ? 'The reply arrived within the decision window.' : 'The window closes without a reply.';
+  }
+  if (step.kind === 'reply') return `The provider proposes ${step.proposed_owner}.`;
+  if (step.blind.reason === 'duplicate_intake') return 'The same request arrives again.';
+  return {
+    submit: 'A new lead needs an owner.', claim: `${step.blind.owner} claims the lead.`,
+    suppress: 'The lead declines outreach.'
+  }[step.kind];
+}
+function decision(policy, row) {
+  const column = get(policy);
+  const counts = node('div', '', 'counts');
+  counts.append(node('span', `Lookups: ${row.lookups}`), node('span', `Queue intents: ${row.actions}`));
+  const flags = node('ul', '');
+  for (const code of row.violations) flags.append(node('li', issues[code]));
+  column.classList.toggle('flagged', flags.childElementCount > 0);
+  const blocked = row.suppressed && row.state !== 'suppressed';
+  column.replaceChildren(column.querySelector('h3'), node('strong', row.owner || 'No owner', 'owner'),
+    node('p', states[row.state] + (blocked ? ' despite opt-out' : ''), 'state'),
+    node('p', reasons[row.reason], 'reason'), counts, flags);
+}
+function show(index) {
+  current = index;
+  const step = steps[current];
+  get('elapsed').textContent = `${step.at_s} s`;
+  get('event').textContent = eventName(step);
+  const timing = step.occurred_s === step.at_s ? '' : ` Occurred at ${step.occurred_s} s, observed at ${step.at_s} s.`;
+  get('evidence').textContent = describe(step) + timing;
+  Array.from(get('timeline').children).forEach((button, i) => {
+    const known = i <= current;
+    button.classList.toggle('known', known);
+    button.setAttribute('aria-current', i === current ? 'step' : 'false');
+    const title = known ? `${steps[i].at_s} s` : `Step ${i + 1}`;
+    const caption = {deadline: 'Cutoff', claim: 'Claim'};
+    const detail = known ? (caption[steps[i].kind] || eventName(steps[i])) : 'Later';
+    button.setAttribute('aria-label', `${title}, ${detail}`);
+    button.replaceChildren(title, node('span', detail));
+  });
+  get('next').textContent = current === steps.length - 1 ? 'Replay' : 'Next event';
+  const first = step.first_difference;
+  get('difference').textContent = first === null ? 'Same outcome so far' : `First difference at ${steps[first].at_s} s`;
+  decision('blind', step.blind);
+  decision('protected', step.protected);
+}
+function start() {
+  steps = data.cases[choose.selectedIndex].steps;
+  get('timeline').replaceChildren(...steps.map((step, i) => {
+    const button = node('button', '');
+    button.onclick = () => show(i);
+    return button;
+  }));
+  show(0);
+}
+choose.onchange = start;
+get('reset').onclick = () => show(0);
+get('deadline').onclick = () => show(steps.findIndex(s => s.kind === 'deadline'));
+get('final').onclick = () => show(steps.length - 1);
+get('next').onclick = () => show((current + 1) % steps.length);
+start();
+</script>
+</body>
+</html>

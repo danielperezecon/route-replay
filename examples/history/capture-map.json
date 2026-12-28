@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "source": "generic.snapshot",
+  "id": "Record ID",
+  "delimiter": "comma",
+  "fields": {
+    "market": {
+      "column": "Market",
+      "type": "enum",
+      "values": {"PT": "PT", "ES": "ES", "Spain": "ES", "Portugal": "PT"}
+    },
+    "employees": {"column": "Employees", "type": "integer"}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "source": "salesforce.lead",
+  "delimiter": "comma",
+  "id": "Id",
+  "fields": {
+    "market": {"column": "Country", "type": "enum", "values": {"Portugal": "PT", "Spain": "ES"}},
+    "employees": {"column": "NumberOfEmployees", "type": "integer"}
+  }
+}

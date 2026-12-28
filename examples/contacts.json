@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "as_of": "2026-12-01T00:00:00Z",
+  "data": "contacts.csv",
+  "mapping": "contacts-map.json",
+  "baseline": "contact-current.json",
+  "candidate": "contact-proposed.json",
+  "checks": "contact-checks.json"
+}

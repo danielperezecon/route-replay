@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Route Replay | Routing policy comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142d34;background:#f6f7f4;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;padding:24px 34px 30px;margin:auto}header,.row,.controls,.head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding-bottom:17px;border-bottom:1px solid #cdd8d8}header strong{display:flex;align-items:center;gap:9px;font-size:19px;letter-spacing:-.4px}
+small,.meta{font:600 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#52666b}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,47px);line-height:1.07;letter-spacing:-.046em;max-width:850px;margin:26px 0 11px}
+h2{font-size:22px;letter-spacing:-.7px}h3{font-size:16px;letter-spacing:-.2px}p{color:#495f66}.intro{max-width:770px}
+.summary{display:grid;grid-template-columns:repeat(5,1fr);margin:23px 0 18px;border:1px solid #cad7d4;background:white;border-radius:12px;overflow:hidden}
+.cell{padding:16px 18px;border-right:1px solid #d8e0de}.cell:last-child{border:0}.cell>span{display:block;color:#4f6266;font-size:13px;font-weight:600}.big{font-size:27px;font-weight:600;letter-spacing:-.6px}
+.big i{font-size:19px;font-style:normal;color:#758888;margin:0 10px}.big b{color:#007361}
+.controls{margin:18px 0;padding:14px 19px;background:#e4eeeb;border-radius:10px;display:grid;grid-template-columns:1fr 1.15fr}
+select{max-width:100%;padding:8px 10px;border:1px solid #9db9b6;background:white;color:#16363a;font-size:15px;font-weight:600;border-radius:6px} .choose{display:flex;align-items:center;flex-wrap:wrap;margin-top:18px}.choose label{margin-right:12px;font-weight:600}.choose select{margin:4px 0}.summary{margin-top:13px}header strong svg{margin-right:5px}#all{margin-left:3px}input{display:block;width:100%;margin:7px 0 3px;accent-color:#007463;cursor:pointer}output{color:#006355;font-size:18px;font-weight:700}
+.controls p{border-left:1px solid #afc8c0;padding-left:22px;color:#213e41;font-size:14px}
+.head{margin:22px 0 10px;flex-wrap:wrap}
+button{border:1px solid #ccd6d4;color:#16383c;border-radius:7px;background:white;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#193e42;border-color:#193e42}button:hover{border-color:#007664}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #3a66bd;outline-offset:3px}
+#filters,.modes{display:flex;gap:5px}.modes{margin:18px 0 12px}.modes button{font-weight:600;font-size:14px}
+.choose{gap:6px 20px;margin-top:12px}.choose>div:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;max-width:100%}
+article{overflow-wrap:anywhere}.evidence{border-left:2px solid #92e0c3;padding-left:12px;margin:12px 0}.evidence strong{color:white}
+#filters{flex-wrap:wrap}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);gap:14px;align-items:start}
+.panel{display:grid;background:#fff;border:1px solid #cbd6d3;border-radius:10px;overflow:hidden}
+.lead{display:grid;align-items:center;grid-template-columns:minmax(0,1.9fr) 1fr 1fr;gap:9px;text-align:left;width:100%;border:0;border-bottom:1px solid #e4e9e8;border-radius:0;padding:12px 14px;min-height:49px}
+.lead:focus-visible{outline-offset:-3px}.lead:last-child{border:0}.lead:hover{background:#edf5f1}.lead[aria-pressed=true]{color:#102f32;background:#e4f2ee;box-shadow:inset 4px 0 #087462}
+.lead:first-child{min-height:0;background:#f0f3f1;font-size:10px}.lead span{min-width:0;overflow-wrap:anywhere}
+.ev{font-weight:600}.ev b{color:#587376;font:12px monospace;margin-right:8px}.ok{color:#006858}.err{color:#a9352b}.rev{color:#80571a}.flag{font-size:11px;font-weight:600;display:block}
+article{background:#16363a;color:white;padding:21px;border-radius:11px}article h2{margin:5px 0 4px;line-height:1.2}
+article p,article small{color:#c3d6d4}article small{font-weight:500;letter-spacing:.06em}
+article section{margin-top:16px;border-top:1px solid #406063;padding-top:14px}
+article p{font-size:14px;margin:3px 0}article b{display:block;font-size:19px;margin:4px 0}article .answer{color:#92e0c3}
+details{border-top:1px solid #cbd7d4;margin-top:24px;padding-top:15px;font-size:14px;color:#40565b}
+summary{cursor:pointer;font-weight:600;color:#193e42}details p{margin:8px 0;max-width:840px}footer{margin-top:20px;line-height:1.5;color:#51666b;font-size:13px}
+.modes{flex-wrap:wrap}
+.arrivals,#arrivals{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.arrivals{margin:21px 0 15px;gap:10px 18px}.arrivals strong{font-size:16px}#arrivals button{padding:7px 15px;font-size:15px;font-weight:600}
+#leadId,#scoreCutoff{margin-left:auto;color:#496167;font-size:14px;overflow-wrap:anywhere}
+#diagnosis{padding:15px 19px;background:#e4eeeb;border-radius:10px;margin-bottom:16px}#diagnosis p{color:#213e41;margin-top:3px}
+.reconstructions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.reconstruction{border:1px solid #16363a;padding:20px;display:flex;flex-direction:column}
+.reconstruction h2{font-size:20px;margin-top:6px}.reconstruction .destination{font-size:30px;letter-spacing:-.7px;margin:6px 0 0}
+.reconstruction section{margin-top:13px;padding:12px 0 16px}.reconstruction section b{font-size:15px;margin:0}
+.reconstruction section p{margin:1px 0 0;font-size:13px}.reconstruction section p+b{margin-top:10px}
+.reconstruction .total{margin-top:auto;border-top:1px solid #406063;padding-top:13px;font-size:14px;font-weight:600}
+.control{background:white;border-color:#cbd6d3;color:#193e42}.control p,.control small{color:#495f66}
+.control .total,.control section{border-color:#d8e0de}
+.scoreFacts{padding:14px 18px;margin-bottom:16px;background:#e4eeeb;border-radius:10px;overflow-wrap:anywhere}
+.scoreFacts.later{background:#fff6e6;border:1px dashed #c3a979}.later small{color:#80571a}
+.scoreFacts>div{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:5px}.scoreFacts p{color:#213e41;font-size:14px}
+.scoreFacts strong{margin-right:12px}.scoreFacts span{display:inline-block}
+#scorePanels h2{font-size:18px}#scorePanels section p{margin-top:5px}#scorePanels small{display:flex;justify-content:space-between;gap:8px}
+@media(min-width:901px) and (max-width:1070px){#scorePanels h2{min-height:2.4em;text-wrap:balance}}
+@media(max-width:900px){.reconstructions{grid-template-columns:1fr}#leadId,#scoreCutoff{margin-left:0}.arrivals{gap:9px 14px}}
+@media(max-width:640px){.modes{display:grid;grid-template-columns:repeat(2,1fr)}.modes button{padding:8px 4px;line-height:1.3}.scoreFacts strong{display:block}}
+@media(max-width:500px){#arrivals{width:100%}#arrivals button{flex:1;padding:8px 4px}}
+@media(max-width:820px){main{padding:15px}.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(3,1fr)}
+.cell{padding:12px;border-bottom:1px solid #dde4e3}.cell:nth-child(3){border-right:0}.cell:nth-child(5){grid-column:span 2}.big{font-size:22px}.controls{grid-template-columns:1fr;gap:6px}.controls p{border:0;padding:4px 0}.lead{padding:10px 11px}.ev b{display:block}.lead:first-child{font-size:9px}.cell>span{font-size:12px}.big i{margin:0 6px}header small{font-size:10px;max-width:125px;text-align:right}article{padding:17px}}
+</style></head>
+<body><main>
+<header><strong><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#006956"/><path d="M6 13h5c4 0 3-6 7-6h2M11 13c4 0 3 6 7 6h2" stroke="white" fill="none" stroke-width="2"/><circle cx="6" cy="13" r="2" fill="#b9fad3"/></svg>Route Replay</strong><small>Offline demo &nbsp; / &nbsp; Synthetic data</small></header>
+<h1>Should we change the routing rule?</h1>
+<div class="modes" role="group" aria-label="Experiment"><button id="original" aria-pressed="true">Original policies</button><button id="aliases" aria-pressed="false">Verified aliases</button><button id="ownership" aria-pressed="false">Ownership history</button><button id="scores" aria-pressed="false">Score freshness</button></div>
+__SCORE_VIEW__
+<div id="history" hidden>
+<div class="arrivals"><strong>Lead arrival</strong><div id="arrivals" role="group" aria-label="Lead arrival in replay seconds"></div><span id="leadId"></span></div>
+<div aria-live="polite"><div id="diagnosis"></div><div id="reconstructions" class="reconstructions"></div></div>
+<details><summary>What do the two clocks mean?</summary>
+<p>Effective is when the change happened. Known is when the router learned about it. Both times must be at or before arrival. Only the dark panel uses that cutoff.</p>
+<p><strong>Effective time only</strong> includes changes that took effect by arrival, even if learned later. <strong>Latest snapshot</strong> applies the final state to every lead. These are hindsight controls, not additional routing attempts. An open opportunity with one eligible owner takes priority over account ownership in this example.</p>
+<p>The counts compare each reconstruction with the expected assignments across all arrivals, not with the final owners. A routing error means the decision disagrees with the intake label, not just with later evidence.</p>
+</details>
+</div>
+<div id="static">
+<p class="intro" id="intro"></p>
+<div class="choose">
+<div><label for="policy" id="policyLabel">Compare baseline with</label><select id="policy"></select></div>
+<div id="scenarioControl" hidden><label for="scenario">Alias evidence</label><select id="scenario"></select></div>
+</div>
+<div class="summary" id="stats" aria-live="polite"></div>
+<div class="controls"><div><div class="row"><label for="deadline"><strong>Deadline after arrival</strong></label><output id="seconds" for="deadline"></output></div><input id="deadline" type="range" min="1" max="120" step="1"></div><p id="verdict" aria-live="polite"></p></div>
+<div class="head"><h2 id="question">Which decisions changed?</h2><div id="filters"><button id="diff" aria-pressed="true">Route changed</button><button id="all" aria-pressed="false">All deliveries</button></div></div>
+<div class="grid"><div class="panel" id="list"></div><article id="detail" aria-live="polite"></article></div>
+<details><summary>How to read this experiment</summary>
+<p>The baseline uses the first matching domain and checks a score for new leads. The combined policy prioritizes an existing deal, reviews old scores, pays to resolve shared domains and skips some low-score lookups. The other options change one rule at a time. Every policy respects suppression and skips exact retries.</p>
+<p>The alias experiment compares each policy with itself. Only verified evidence known at arrival and valid then can link the incoming domain to an account. Conflicts go to review. The evidence selector changes the fictional history, not the deadline. Key cases include the alias example, incorrect decisions, reviews and late decisions.</p>
+<p>The expected destinations are hand-written fixture labels. An automatic decision includes nurture or suppression when appropriate. A review stays unresolved. On time means a correct automatic decision at or before the deadline. Arrival is the absolute time in the replay. The deadline is elapsed processing time after each arrival. The slider reclassifies timing only. Latency and provider credits are fictional. No queueing or reviewer time is modeled.</p>
+<p>AE means account executive, AM means account manager and BDR means business development representative. The file runs locally. No CRM, model or external provider is contacted.</p>
+</details>
+</div><footer>These cases were selected to expose trade-offs. They cannot establish production accuracy, revenue impact or an appropriate service level.</footer>
+</main>
+<script type="application/json" id="data">__RESULTS__</script>
+<script>
+"use strict";
+if(typeof Element!=="undefined" && !Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...nodes){this.textContent="";this.append(...nodes)};
+const get=id=>document.getElementById(id);
+const results=JSON.parse(get("data").textContent);
+const slider=get("deadline"),choose=get("policy"),evidence=get("scenario");
+slider.value=results.deadline;
+const node=(tag,value,cl)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cl)e.className=cl;return e};
+const byStatus={correct_auto:["Correct","ok"],wrong_auto:["Incorrect","err"],review:["Unresolved","rev"],duplicate:["Retry",""]};
+const timing=(r,t)=>r.elapsed_s>t;
+const original=id=>results.policies.find(p=>p.id===id);
+let scenario=null,a,b,pairs,selected,changedOnly=true;
+function option(select,item){
+ const o=node("option",item.label);o.value=item.id;select.append(o)
+}
+results.scenarios.forEach(s=>option(evidence,s));
+const historyData=results.ownership, heading=document.querySelector("h1"), staticTitle=heading.textContent;
+function showArrival(index){
+ const row=historyData.rows[index], verdict=row.evaluation;
+ Array.from(get("arrivals").children).forEach((button,i)=>button.setAttribute("aria-pressed",i===index));
+ get("leadId").textContent=row.event_id+" · "+row.domain+" · Cutoff at "+row.at_s+" s";
+ get("diagnosis").replaceChildren(node("h3",verdict.diagnosis+" · Expected at arrival: "+row.expected),node("p",verdict.explanation));
+ const panels=get("reconstructions");panels.replaceChildren();
+ const context={as_known:"Available at arrival",effective:"Hindsight · Business state",latest:"Hindsight · Final state"};
+ for(const a of historyData.approaches.slice().reverse()){
+  const result=row.decisions[a.id], known=a.id==="as_known";
+  const panel=node("article",undefined,"reconstruction"+(known?"":" control"));
+  panel.append(node("small",context[a.id]),node("h2",a.label),node("b",result.route,"destination"+(known?" answer":"")),node("p",result.reason));
+  const facts=node("section");
+  for(const r of result.evidence||[]){
+   const entity=r.opportunity_id===null?"Account "+r.account_id:"Opportunity "+r.opportunity_id+" · "+r.status;
+   facts.append(node("b",entity+" · "+(r.owner||"Unassigned")+(r.owner_eligible===false?" (unavailable)":"")),
+                node("p","Effective "+r.effective_s+" s · Known "+r.known_s+" s"),node("p",r.evidence_id+" · "+r.source));
+  }
+  panel.append(facts,node("div",a.matches+" of "+historyData.rows.length+" assignments reproduced","total"));panels.append(panel)
+ }
+}
+historyData.rows.forEach((row,i)=>{
+ const button=node("button",row.at_s+" s");button.onclick=()=>showArrival(i);get("arrivals").append(button)
+});
+function mode(id){
+ const aliases=id==="aliases", ownership=id==="ownership", scoring=id==="scores";
+ document.querySelectorAll(".modes button").forEach(button=>button.setAttribute("aria-pressed",button.id===id));
+ get("history").hidden=!ownership;get("scoreView").hidden=!scoring;get("static").hidden=ownership||scoring;
+ if(scoring){showScores();return}
+ heading.textContent=ownership?"Who should have received this lead, given what we knew at the time?":staticTitle;
+ if(ownership){showArrival(0);return}
+ get("scenarioControl").hidden=!aliases;
+ get("policyLabel").textContent=aliases?"Policy":"Compare baseline with";
+ get("question").textContent=aliases?"Alias case and remaining issues":"Which decisions changed?";
+ get("diff").textContent=aliases?"Key cases":"Route changed";
+ choose.replaceChildren();
+ const choices=aliases?results.scenarios[0].comparisons.map(c=>original(c.policy)):results.policies.slice(1);
+ choices.forEach(p=>option(choose,p));
+ changedOnly=true;compare();
+}
+function compare(){
+ scenario=get("scenarioControl").hidden?null:results.scenarios.find(s=>s.id===evidence.value);
+ a=scenario?original(choose.value):results.policies[0];
+ b=scenario?scenario.comparisons.find(c=>c.policy===a.id).with_aliases:original(choose.value);
+ pairs=a.rows.map((r,i)=>[r,b.rows[i]]);
+ selected=scenario?scenario.inputs.findIndex(input=>input.records.length):pairs.findIndex(([r,s])=>r.route!==s.route&&s.late);
+ if(selected<0)selected=Math.max(0,pairs.findIndex(([r,s])=>r.route!==s.route));
+ const intro=scenario?"Compare the same policy with and without aliases. Start with "+a.rows[selected].event_id+".":"Try one rule at a time or all four together.";
+ get("intro").textContent=intro+" Both runs use the same "+a.summary.unique_events+" unique events in "+a.rows.length+" deliveries.";
+ paint();
+}
+function showEvidence(detail,input,row){
+ detail.append(node("p",input.domain+" · Score "+input.score));
+ if(!input.records.length)return;
+ const block=node("div",undefined,"evidence");
+ for(const r of input.records){
+  block.append(node("p",r.evidence_id+" · "+r.source),node("strong",(r.verified?"Verified":"Unverified")+" → "+r.account_id+" · Known at "+r.known_s+" s"));
+ }
+ const identity=row.identity;
+ const resolution=!identity?"No eligible alias used at intake":identity.account_id?"Resolved account · "+identity.account_id:"Conflict · No account selected";
+ block.append(node("p",resolution,"answer"));detail.append(block)
+}
+document.querySelectorAll(".modes button").forEach(button=>button.onclick=()=>mode(button.id));
+choose.onchange=compare;evidence.onchange=compare;
+function paint(){
+ const t=Number(slider.value);get("seconds").textContent=t+" s";
+ const ontime=p=>p.rows.filter(r=>r.status==="correct_auto"&&!timing(r,t)).length;
+ const stats=get("stats");stats.replaceChildren();
+ for(const [name,fn] of [["Correct on time",ontime],["Incorrect",p=>p.summary.wrong_auto],["In review",p=>p.summary.reviews],["Past deadline",p=>p.rows.filter(r=>timing(r,t)).length],["Credits used",p=>p.summary.credits]]){
+  const cell=node("div",undefined,"cell"),v=node("div",undefined,"big");
+  v.append(String(fn(a)),node("i","→"),node("b",fn(b)));cell.append(node("span",name),v);stats.append(cell)
+ }
+ const delta=ontime(b)-ontime(a);
+ const subject=scenario?"the alias policy":"the candidate";
+ get("verdict").textContent="Within "+t+(t===1?" second of arrival, ":" seconds of arrival, ")+subject+" makes "+(delta===0?"the same number of":Math.abs(delta)+(delta>0?" more":" fewer"))+" correct decision"+(Math.abs(delta)===1?"":"s")+". Reviews do not count as correct.";
+ get("diff").setAttribute("aria-pressed",changedOnly);get("all").setAttribute("aria-pressed",!changedOnly);
+ const names=scenario?["Original","Alias policy"]:["Baseline","Candidate"];
+ const keyCase=([r,s],i)=>scenario?scenario.inputs[i].records.length||s.status==="wrong_auto"||s.status==="review"||timing(s,t):r.route!==s.route;
+ const list=get("list"),head=node("div",undefined,"lead meta");head.append(node("span","Case"),node("span",names[0]),node("span",names[1]));list.replaceChildren(head);
+ if(changedOnly&&!keyCase(pairs[selected],selected))selected=pairs.findIndex(keyCase);
+ if(selected<0)selected=0;
+ pairs.forEach((pair,i)=>{
+  if(changedOnly&&!keyCase(pair,i))return;
+  const btn=node("button",undefined,"lead"),ev=node("span",undefined,"ev");
+  btn.id="case"+i;btn.setAttribute("aria-pressed",selected===i);
+  ev.append(node("b",pair[0].event_id),pair[0].case);btn.append(ev);
+  for(const r of pair){
+   const [label,cl]=byStatus[r.status],cell=node("span",r.route);
+   cell.append(node("span",label+(timing(r,t)?" · late":""),"flag "+cl));btn.append(cell)
+  }
+  btn.onclick=()=>{selected=i;paint();get("case"+i).focus({preventScroll:true});if(window.innerWidth<=820)get("detail").scrollIntoView({block:"nearest"})};list.append(btn)
+ });
+ if(list.children.length===1)list.append(node("p","No destinations changed."));
+ const detail=get("detail"),pair=pairs[selected];detail.replaceChildren();if(!pair){detail.append(node("h2","No selection"));return;}
+ detail.append(node("small",pair[0].event_id+"   /   Arrival at "+pair[0].at_s+" s in replay"),node("h2",pair[0].case),node("p",pair[0].status==="duplicate"?"Repeated event. Both rules skip it.":"Expected destination · "+pair[0].expected,"answer"));
+ if(scenario)showEvidence(detail,scenario.inputs[selected],pair[1]);
+ pair.forEach((r,j)=>{
+  const s=node("section");s.append(node("small",names[j]),node("b",r.route+"  ·  "+r.elapsed_s+" s elapsed"+(timing(r,t)?"  ·  late":"")),node("p",r.reason),node("small",r.credits+" simulated credits"));detail.append(s)
+ })
+}
+slider.oninput=paint;get("all").onclick=()=>{changedOnly=false;paint()};get("diff").onclick=()=>{changedOnly=true;paint()};mode("original");
+</script></body></html>

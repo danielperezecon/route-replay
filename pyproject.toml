@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "route-replay"
+version = "0.1.0"
+description = "Compare local CRM routing policies against snapshots and historical decisions"
+readme = "README.md"
+requires-python = ">=3.9"
+maintainers = [{name = "danielperezecon"}]
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.scripts]
+route-replay = "route_replay.cli:main"
+
+[tool.setuptools]
+packages = ["route_replay", "route_replay.examples"]
+package-dir = {"route_replay.examples" = "examples"}
+include-package-data = false
+
+# An export placed next to the fictional fixtures must never enter a wheel.
+[tool.setuptools.package-data]
+"route_replay" = ["report.template.html"]
+"route_replay.examples" = [
+    "hubspot.json", "hubspot.csv", "hubspot-map.json",
+    "salesforce.json", "salesforce.csv", "salesforce-map.json",
+    "localized.json", "localized.csv", "localized-map.json",
+    "current.json", "proposed.json", "lower.json", "higher.json", "checks.json",
+    "evaluation.json", "observed.csv", "expected.csv",
+    "history/hubspot.json", "history/hub-map.json", "history/hs-decisions.csv",
+    "history/hs-market.csv", "history/hs-size.csv", "history/current.json",
+    "history/candidate.json", "history/visits.json", "history/capture-map.json",
+    "history/visits.csv", "history/evaluation.json", "history/protections.json",
+    "history/actions.csv", "history/reviews.csv",
+]

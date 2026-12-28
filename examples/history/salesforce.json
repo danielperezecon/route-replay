@@ -1,0 +1,54 @@
+{
+  "v": 1,
+  "mode": "crm_proxy",
+  "revision": "r7",
+  "window": ["2026-12-01T08:55:00Z", "2026-12-03T00:00:00Z"],
+  "decision_from": "2026-12-01T09:00:00Z",
+  "precision": "second",
+  "expected_events": 6,
+  "mapping": "sf-map.json",
+  "baseline": "current.json",
+  "candidate": "candidate.json",
+  "clear": "[CLEARED]",
+  "events": {
+    "file": "sf-decisions.csv",
+    "sep": "comma",
+    "zone": "offset",
+    "format": "iso",
+    "event": "Attempt",
+    "entity": "LeadId",
+    "time": "Decision",
+    "revision": "Revision"
+  },
+  "history": [
+    {
+      "file": "sf-opening.csv",
+      "sep": "comma",
+      "kind": "snapshot",
+      "at": "2026-12-01T08:55:00Z",
+      "entity": "Id",
+      "fields": {"market": "Country", "employees": "NumberOfEmployees"}
+    },
+    {
+      "file": "lead-history.csv",
+      "sep": "comma",
+      "zone": "offset",
+      "format": "iso",
+      "kind": "changes",
+      "cols": {
+        "entity": "LeadId",
+        "time": "CreatedDate",
+        "field": "Field",
+        "type": "DataType",
+        "old": "OldValue",
+        "new": "NewValue",
+        "id": "Id",
+        "deleted": "IsDeleted"
+      },
+      "fields": {
+        "Country": {"key": "market", "types": []},
+        "NumberOfEmployees": {"key": "employees", "types": ["Number"]}
+      }
+    }
+  ]
+}

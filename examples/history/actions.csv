@@ -1,0 +1,7 @@
+Attempt,observed,provenance,source,entry_context,workflow_revision,decision_from,decision_until
+V-01,TEAM:SMB,simulated_history,generic.snapshot,inbound,segment_v7,2026-12-01T09:00:00Z,2026-12-03T00:00:00Z
+V-02,TEAM:SMB,simulated_history,generic.snapshot,inbound,segment_v7,2026-12-01T09:00:00Z,2026-12-03T00:00:00Z
+V-03,TEAM:PT,simulated_history,generic.snapshot,inbound,segment_v7,2026-12-01T09:00:00Z,2026-12-03T00:00:00Z
+V-04,TEAM:SMB,simulated_history,generic.snapshot,inbound,segment_v7,2026-12-01T09:00:00Z,2026-12-03T00:00:00Z
+V-05,TEAM:SMB,simulated_history,generic.snapshot,inbound,segment_v7,2026-12-01T09:00:00Z,2026-12-03T00:00:00Z
+V-06,TEAM:ENTERPRISE,simulated_history,generic.snapshot,inbound,segment_v7,2026-12-01T09:00:00Z,2026-12-03T00:00:00Z

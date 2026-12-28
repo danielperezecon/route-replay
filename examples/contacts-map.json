@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "source": "hubspot.contact",
+  "delimiter": "comma",
+  "id": "Record ID",
+  "fields": {
+    "locked": {"column": "Assignment lock", "type": "boolean", "values": {"Yes": true, "No": false}},
+    "score": {"column": "Qualification points", "type": "integer"}
+  }
+}

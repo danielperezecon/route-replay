@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "accounts": {"N1": {"domain": "northwind.example"}},
+  "aliases": [],
+  "records": [
+    {
+      "evidence_id": "A-01", "source": "Account register", "verified": true,
+      "account_id": "N1", "opportunity_id": null, "owner": "AM-1",
+      "effective_s": 0, "known_s": 0
+    },
+    {
+      "evidence_id": "O-01", "source": "Opportunity opened", "verified": true,
+      "account_id": "N1", "opportunity_id": "D1", "status": "open", "owner": "AE-1",
+      "effective_s": 0, "known_s": 0
+    },
+    {
+      "evidence_id": "O-02", "source": "Opportunity transfer", "verified": true,
+      "account_id": "N1", "opportunity_id": "D1", "status": "open", "owner": "AE-2",
+      "effective_s": 15, "known_s": 25
+    },
+    {
+      "evidence_id": "O-03", "source": "Opportunity closure", "verified": true,
+      "account_id": "N1", "opportunity_id": "D1", "status": "closed", "owner": "AE-2",
+      "effective_s": 35, "known_s": 40
+    }
+  ],
+  "deliveries": [
+    {"event_id": "H01", "domain": "northwind.example", "at_s": 20},
+    {"event_id": "H02", "domain": "northwind.example", "at_s": 25},
+    {"event_id": "H03", "domain": "northwind.example", "at_s": 36},
+    {"event_id": "H04", "domain": "northwind.example", "at_s": 40}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "rules": [
+    {"id": "owner_lock", "when": [["locked", "eq", true]], "route": "KEEP"},
+    {"id": "no_score", "when": [["score", "missing"]], "route": "REVIEW"},
+    {"id": "qualified", "when": [["score", "gte", 70]], "route": "TEAM:SALES"}
+  ],
+  "default": "NURTURE"
+}

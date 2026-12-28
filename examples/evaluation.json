@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "run": "hubspot.json",
+  "entry_context": "first_assignment",
+  "workflow_revision": "company_v5",
+  "business_revision": "segment_v6",
+  "observed": "observed.csv",
+  "expected": "expected.csv",
+  "requirements": {
+    "require_baseline_agreement": true,
+    "require_changed_labels": true,
+    "max_new_regressions": 0,
+    "max_candidate_errors": null,
+    "min_evaluated": 1
+  }
+}

@@ -1,0 +1,7 @@
+Attempt,Record ID,Decision,Revision,Market,Employees
+V-01,C-100,2026-12-01T09:05:00Z,segment_v7,ES,199
+V-02,C-100,2026-12-02T09:05:00Z,segment_v7,ES,215
+V-03,C-201,2026-12-01T10:15:00Z,segment_v7,PT,310
+V-04,C-302,2026-12-01T10:20:00Z,segment_v7,ES,200
+V-05,C-403,2026-12-01T11:10:00Z,segment_v7,ES,90
+V-06,C-504,2026-12-02T11:30:00Z,segment_v7,ES,250

@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "max_changed": 3,
+  "assertions": [
+    {"id": "portugal", "when": [["market", "eq", "PT"]], "must_route": "TEAM:PT"}
+  ]
+}

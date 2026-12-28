@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "leads": [
+    {"lead_id": "P01", "case": "Older high score arrives last", "decision_at": 31},
+    {"lead_id": "P02", "case": "Expired score just delivered", "decision_at": 86402},
+    {"lead_id": "P03", "case": "Exactly 24 hours old", "decision_at": 86400},
+    {"lead_id": "P04", "case": "One second past expiry", "decision_at": 86401},
+    {"lead_id": "P05", "case": "Still waiting at decision time", "decision_at": 20},
+    {"lead_id": "P06", "case": "Arrives at decision time", "decision_at": 21}
+  ],
+  "records": [
+    {"evidence_id": "S01", "lead_id": "P01", "score": 95, "source": "Intent feed", "model": "Fit v1", "computed_at": 0, "observed_at": 30},
+    {"evidence_id": "S02", "lead_id": "P01", "score": 40, "source": "Intent feed", "model": "Fit v1", "computed_at": 20, "observed_at": 21},
+    {"evidence_id": "S03", "lead_id": "P02", "score": 95, "source": "Intent feed", "model": "Fit v1", "computed_at": 0, "observed_at": 86401},
+    {"evidence_id": "S04", "lead_id": "P03", "score": 70, "source": "Intent feed", "model": "Fit v1", "computed_at": 0, "observed_at": 0},
+    {"evidence_id": "S05", "lead_id": "P04", "score": 70, "source": "Intent feed", "model": "Fit v1", "computed_at": 0, "observed_at": 0},
+    {"evidence_id": "S06", "lead_id": "P05", "score": 95, "source": "Intent feed", "model": "Fit v1", "computed_at": 5, "observed_at": 21},
+    {"evidence_id": "S07", "lead_id": "P06", "score": 95, "source": "Intent feed", "model": "Fit v1", "computed_at": 5, "observed_at": 21}
+  ]
+}

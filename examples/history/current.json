@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "rules": [
+    {"id": "territory", "when": [["market", "eq", "PT"]], "route": "TEAM:PT"},
+    {"id": "verified_empty", "when": [["employees", "missing"]], "route": "REVIEW"},
+    {"id": "size", "when": [["employees", "gte", 250]], "route": "TEAM:ENTERPRISE"}
+  ],
+  "default": "TEAM:SMB"
+}

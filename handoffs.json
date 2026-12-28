@@ -1,0 +1,213 @@
+[
+  {
+    "name": "human_claim",
+    "deadline_s": 60,
+    "events": [
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 0,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 2,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "claim",
+        "occurred_s": 20,
+        "observed_s": 20,
+        "owner": "AE-7"
+      },
+      {
+        "kind": "reply",
+        "occurred_s": 73,
+        "observed_s": 73,
+        "request": "request-1",
+        "owner": "AM-3"
+      }
+    ]
+  },
+  {
+    "name": "opt_out",
+    "deadline_s": 60,
+    "events": [
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 0,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 2,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "suppress",
+        "occurred_s": 20,
+        "observed_s": 20
+      },
+      {
+        "kind": "reply",
+        "occurred_s": 73,
+        "observed_s": 73,
+        "request": "request-1",
+        "owner": "AM-3"
+      }
+    ]
+  },
+  {
+    "name": "late_only",
+    "deadline_s": 60,
+    "events": [
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 0,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 2,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "reply",
+        "occurred_s": 5,
+        "observed_s": 73,
+        "request": "request-1",
+        "owner": "AM-3"
+      }
+    ]
+  },
+  {
+    "name": "exact_boundary",
+    "deadline_s": 60,
+    "events": [
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 0,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 2,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "reply",
+        "occurred_s": 60,
+        "observed_s": 60,
+        "request": "request-1",
+        "owner": "AM-3"
+      }
+    ]
+  },
+  {
+    "name": "on_time",
+    "deadline_s": 60,
+    "events": [
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 0,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 2,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "reply",
+        "occurred_s": 9,
+        "observed_s": 9,
+        "request": "request-1",
+        "owner": "AM-3"
+      }
+    ]
+  },
+  {
+    "name": "claim_before",
+    "deadline_s": 60,
+    "events": [
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 0,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 2,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "claim",
+        "occurred_s": 20,
+        "observed_s": 20,
+        "owner": "AE-7"
+      },
+      {
+        "kind": "reply",
+        "occurred_s": 44,
+        "observed_s": 45,
+        "request": "request-1",
+        "owner": "AM-3"
+      }
+    ]
+  },
+  {
+    "name": "opt_out_before",
+    "deadline_s": 60,
+    "events": [
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 0,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "submit",
+        "occurred_s": 0,
+        "observed_s": 2,
+        "request": "request-1",
+        "domain": "shared.example"
+      },
+      {
+        "kind": "suppress",
+        "occurred_s": 20,
+        "observed_s": 20
+      },
+      {
+        "kind": "reply",
+        "occurred_s": 44,
+        "observed_s": 45,
+        "request": "request-1",
+        "owner": "AM-3"
+      }
+    ]
+  }
+]

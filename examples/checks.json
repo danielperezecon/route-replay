@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "max_changed": 4,
+  "assertions": [
+    {"id": "pt_stays_local", "when": [["market", "eq", "PT"]], "must_route": "TEAM:PT"}
+  ]
+}

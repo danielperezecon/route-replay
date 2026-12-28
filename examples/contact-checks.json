@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "max_changed": 1,
+  "assertions": [
+    {"id": "honor_lock", "when": [["locked", "eq", true]], "must_route": "KEEP"}
+  ]
+}

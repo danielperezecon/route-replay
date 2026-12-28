@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "source": "hubspot.contact",
+  "delimiter": "semicolon",
+  "id": "ID de registro",
+  "fields": {
+    "market": {"column": "Mercado", "type": "enum", "values": {"Portugal": "PT", "España": "ES"}},
+    "employees": {"column": "Plantilla validada", "type": "integer"}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "source": "hubspot.company",
+  "delimiter": "comma",
+  "id": "Record ID",
+  "fields": {
+    "market": {"column": "Country/Region code", "type": "enum", "values": {"PT": "PT", "ES": "ES"}},
+    "employees": {"column": "Number of employees", "type": "integer"}
+  }
+}

@@ -1,0 +1,2 @@
+# The snapshot evidence identifies this exact byte stream, including line endings.
+examples/hubspot.csv text eol=lf
