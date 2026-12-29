@@ -12,7 +12,7 @@ There are **no direct CRM integrations**. Route Replay does not fetch records, i
 
 ## Run the demo
 
-From the checkout root with Python 3.9 or later, no install needed:
+From the checkout root with Python 3.11 or later, no install needed:
 
 ```sh
 python3 -B -m route_replay demo
@@ -60,7 +60,7 @@ The guided demo exits 0 because it reproduced the intended rejection. The direct
 
 ## Install from a checkout
 
-In a macOS or Linux shell, start at the checkout root. Use Python 3.9+ with `venv` and pip. This installs the `route-replay` command into a local virtual environment.
+In a macOS or Linux shell, start at the checkout root. Use Python 3.11+ with `venv` and pip. This installs the `route-replay` command into a local virtual environment.
 
 ```sh
 python3 -m venv .venv
@@ -70,7 +70,7 @@ route-replay demo
 route-replay demo history
 ```
 
-The source build uses `setuptools==80.9.0`, which pip may need to download. Route Replay has no third-party Python runtime packages. Historical configurations that name a time zone need local IANA time-zone data.
+The source build uses `setuptools==84.2.1`, which pip may need to download. Route Replay has no third-party Python runtime packages. Historical configurations that name a time zone need local IANA time-zone data.
 
 The history demo also shows when not to guess: two of six replay attempts are unresolved. A separate example uses decision-time captures; it does not fill the gaps in the first dataset. For a hands-on installed example, follow the [fictional routing trial](WALKTHROUGHS.md#change-one-rule-no-python-edits).
 

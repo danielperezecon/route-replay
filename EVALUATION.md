@@ -2,7 +2,7 @@
 
 For repeated visits or decision-time captures, use [historical evaluation](HISTORY.md#evaluate-captured-attempts) instead. The snapshot command below assumes one decision per record.
 
-Run from the project directory with Python 3.9+ and trusted fictional files. Nothing connects to a CRM or writes results back.
+Run from the project directory with Python 3.11+ and trusted fictional files. Nothing connects to a CRM or writes results back.
 
 ```sh
 python3 -B compare.py evaluate examples/evaluation.json
