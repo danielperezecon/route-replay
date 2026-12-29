@@ -2,7 +2,7 @@
 
 **Route Replay helps GTM and RevOps engineers test lead and account routing rules before changing a CRM workflow.**
 
-[Run the Route Replay demo](#run-the-demo)
+[Watch the Route Replay launch video (45 seconds)](https://github.com/user-attachments/assets/6e201569-d051-4c4b-b954-8a5796fbb0fa)
 
 Suppose a sales team wants to lower the Enterprise cutoff from 250 to 200 employees. Which accounts would move out of the small business (SMB) queue? Would the change send any of them to the wrong team?
 
