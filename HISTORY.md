@@ -1,6 +1,6 @@
 # Replay one historical routing decision
 
-Use `history.py` to ask **what would these two policies have done with the inputs at each attempt?** It reads local CSV and JSON files, not a connected CRM. Audit and replay never read labels. Only [evaluate](#evaluate-captured-attempts) checks historical correctness. No command writes back or approves a rollout. Use Python 3.9+ with the standard library. Named zones need an OS time zone database.
+Use `history.py` to ask **what would these two policies have done with the inputs at each attempt?** It reads local CSV and JSON files, not a connected CRM. Audit and replay never read labels. Only [evaluate](#evaluate-captured-attempts) checks historical correctness. No command writes back or approves a rollout. Use Python 3.11+ with the standard library. Named zones need an OS time zone database.
 
 ## Try the fictional exports
 

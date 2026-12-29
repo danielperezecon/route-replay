@@ -8,7 +8,7 @@ This is a fictional experiment. There is no login, CRM connection, outbound acti
 
 ## Reproduce
 
-Use Python 3.9 or newer in this folder. No third-party packages are needed.
+Use Python 3.11 or newer in this folder. No third-party packages are needed.
 
 ~~~sh
 python3 -m unittest

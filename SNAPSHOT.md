@@ -1,6 +1,6 @@
 # Compare one routing decision on a CRM snapshot
 
-Use `compare.py` with Python 3.9+ and the standard library. The question is **where would each record go under these two policies, given the same fields now?** Not where it actually went. An export cannot tell you when the router learned a fact. For dated exports with decision evidence, use [historical replay](HISTORY.md). For time-based experiments see [ownership history](WALKTHROUGHS.md#ownership-history) and [score freshness](WALKTHROUGHS.md#score-freshness).
+Use `compare.py` with Python 3.11+ and the standard library. The question is **where would each record go under these two policies, given the same fields now?** Not where it actually went. An export cannot tell you when the router learned a fact. For dated exports with decision evidence, use [historical replay](HISTORY.md). For time-based experiments see [ownership history](WALKTHROUGHS.md#ownership-history) and [score freshness](WALKTHROUGHS.md#score-freshness).
 
 Use fictional records, trusted files and generic aliases only. Work locally outside Git, shared folders, agents and CI. The snapshot commands read files and print JSON; they do not contact a CRM, assign owners, send messages, update files or publish reports. Keep inputs, terminal output and shell history private.
 
